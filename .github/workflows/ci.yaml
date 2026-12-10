@@ -61,7 +61,19 @@ jobs:
           COMPOSER_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install xmllint
-        run: sudo apt update && sudo apt install libxml2-utils
+        run: |
+          # The package lists of the mirrors are sometimes unavailable for a short time on the runners
+          for attempt in 1 2 3 4; do
+            if sudo apt-get update -o Acquire::Retries=5 && sudo apt-get install -y libxml2-utils; then
+              break
+            fi
+            if [ "$attempt" -eq 4 ]; then
+              echo 'Could not install libxml2-utils' >&2
+              exit 1
+            fi
+            echo "Installation of libxml2-utils failed (attempt $attempt), retrying..." >&2
+            sleep $((attempt * 10))
+          done
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-progress
