@@ -62,17 +62,20 @@ jobs:
 
       - name: Install xmllint
         run: |
-          # The package lists of the mirrors are sometimes unavailable for a short time on the runners
-          for attempt in 1 2 3 4; do
+          # Some runners come without any Ubuntu archive in their apt sources ("Unable to locate package"):
+          # after a failure, add the official archive explicitly
+          for attempt in 1 2 3; do
             if sudo apt-get update -o Acquire::Retries=5 && sudo apt-get install -y libxml2-utils; then
               break
             fi
-            if [ "$attempt" -eq 4 ]; then
+            if [ "$attempt" -eq 3 ]; then
               echo 'Could not install libxml2-utils' >&2
               exit 1
             fi
-            echo "Installation of libxml2-utils failed (attempt $attempt), retrying..." >&2
-            sleep $((attempt * 10))
+            echo "Installation of libxml2-utils failed (attempt $attempt), adding the Ubuntu archive and retrying..." >&2
+            . /etc/os-release
+            printf 'deb http://archive.ubuntu.com/ubuntu %s main universe\ndeb http://archive.ubuntu.com/ubuntu %s-updates main universe\ndeb http://security.ubuntu.com/ubuntu %s-security main universe\n' "$VERSION_CODENAME" "$VERSION_CODENAME" "$VERSION_CODENAME" | sudo tee /etc/apt/sources.list.d/fallback-ubuntu.list >/dev/null
+            sleep $((attempt * 5))
           done
 
       - name: Install dependencies
