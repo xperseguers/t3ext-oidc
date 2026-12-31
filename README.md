@@ -184,8 +184,15 @@ In order to use these kinds of packages, one needs to implement a custom
 
 Here is an example for the aforementioned Azure package.
 
-Register your custom factory class in the extension configuration `oauthProviderFactory = \Reelworx\Sitesetup\Authentication\OAuth2ProviderFactory`.
-Put this class into your site-package, typically in the file `packages/<sitepackage>/Classes/Autentication/OAuth2ProviderFactory.php`:
+Register your custom factory class in `config/system/oidc.yaml`:
+
+```yaml
+providers:
+  default:
+    oauthProviderFactory: Reelworx\Sitesetup\Authentication\OAuth2ProviderFactory
+```
+
+Put this class into your site-package, typically in the file `packages/<sitepackage>/Classes/Authentication/OAuth2ProviderFactory.php`:
 
 ```php
 <?php
@@ -195,6 +202,7 @@ declare(strict_types=1);
 namespace Reelworx\Sitesetup\Authentication;
 
 use Causal\Oidc\Factory\OAuthProviderFactoryInterface;
+use Causal\Oidc\OidcConfiguration;
 use League\OAuth2\Client\Provider\AbstractProvider;
 use TheNetworg\OAuth2\Client\Provider\Azure;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -202,20 +210,20 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 /* requires some ENV variables to be set, see below */
 final class OAuth2ProviderFactory implements OAuthProviderFactoryInterface
 {
-    public function create(array $settings): AbstractProvider
+    public function create(OidcConfiguration $settings): AbstractProvider
     {
         $options = [
-            'clientId' => $settings['oidcClientKey'],
-            'redirectUri' => $settings['oidcRedirectUri'],
-            'urlAuthorize' => $settings['oidcEndpointAuthorize'],
-            'urlAccessToken' => $settings['oidcEndpointToken'],
-            'urlResourceOwnerDetails' => $settings['oidcEndpointUserInfo'],
-            'scopes' => GeneralUtility::trimExplode(',', $settings['oidcClientScopes'], true),
+            'clientId' => $settings->clientKey,
+            'redirectUri' => $settings->redirectUri,
+            'urlAuthorize' => $settings->endpointAuthorize,
+            'urlAccessToken' => $settings->endpointToken,
+            'urlResourceOwnerDetails' => $settings->endpointUserInfo,
+            'scopes' => GeneralUtility::trimExplode(',', $settings->clientScopes, true),
             'defaultEndPointVersion' => Azure::ENDPOINT_VERSION_2_0,
             'tenant' => getenv('AZURE_OAUTH_CLIENT_TENANT'),
         ];
-        if ($settings['oidcClientSecret']) {
-            $options['clientSecret'] = $settings['oidcClientSecret'];
+        if ($settings->clientSecret) {
+            $options['clientSecret'] = $settings->clientSecret;
         } else {
             // https://learn.microsoft.com/en-us/entra/identity-platform/certificate-credentials
             // PEM certificate (newline potentially encoded as '\n'
