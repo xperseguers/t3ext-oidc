@@ -149,6 +149,9 @@ by setting `enableCodeVerifier` in the extension configuration. A shared secret
 will be sent along preventing _Authorization Code Interception Attacks_. See
 [RFC7636](https://tools.ietf.org/html/rfc7636) for details.
 
+Public clients have no secret: leave `clientSecret` empty in that case. Without PKCE, the
+secret is required unless you use a custom `oauthProviderFactory` (see below).
+
 ## Logging
 
 For debugging purposes it may be helpful to enable DEBUG-level logging.

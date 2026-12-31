@@ -8,6 +8,7 @@
 - The internal authenticate URL handling, based on configuration `authenticationUrlRoute`, within the extension's middleware
   now lets the request pass through, if the required GET parameter `login_url` is not present.
   Hence, the route can be an actual TYPO3 page with content as well.
+- `clientSecret` is optional for public clients using PKCE (`enableCodeVerifier`) and with a custom `oauthProviderFactory`
 - Newly created users now have `tstamp` set
 - Better handling for communication errors with IdP
 

@@ -77,8 +77,8 @@ class OpenIdConnectService implements LoggerAwareInterface
      */
     public function generateAuthenticationContext(ServerRequestInterface $request, array $authorizationUrlOptions = []): AuthenticationContext
     {
+        // whether the client secret is required is checked by the provider configuration
         if (!$this->config->clientKey
-            || !$this->config->clientSecret
             || !$this->config->endpointAuthorize
             || !$this->config->endpointToken
         ) {
