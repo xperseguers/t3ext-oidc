@@ -1,6 +1,13 @@
 TRUNCATE pages;
 TRUNCATE tt_content;
 TRUNCATE sys_template;
+TRUNCATE fe_groups;
+
+INSERT INTO fe_groups SET
+    uid = 1,
+    pid = 2,
+    title = "OIDC users"
+;
 
 INSERT INTO pages SET
     uid = 1,

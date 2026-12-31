@@ -123,7 +123,8 @@ FROM webserver AS oidc-webserver
 COPY --from=php-dependencies /app /app
 # ensure there is no var folder (present in v14 due to asset:publish after dumpautoload)
 RUN rm -rf /app/var
-RUN install -d -o www-data -g www-data -m 775 -v /app/var
+# create the lock folder upfront: parallel first requests would compete for creating it
+RUN install -d -o www-data -g www-data -m 775 -v /app/var /app/var/lock
 RUN cp vendor/typo3/cms-install/Resources/Private/FolderStructureTemplateFiles/root-htaccess public/.htaccess
 
 COPY ./typo3 /app/
