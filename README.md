@@ -70,7 +70,7 @@ providers:
   default:
     authorizeLanguageParameter: language
     clientKey: '%env(TYPO3_OIDC_CLIENT_KEY)%'
-    clientScopeSeparator: '%env(TYPO3_OIDC_ENABLE_CODE_VERIFIER)%'
+    clientScopeSeparator: ' '
     clientScopes: '%env(TYPO3_OIDC_CLIENT_SCOPES)%'
     clientSecret: '%env(TYPO3_OIDC_CLIENT_SECRET)%'
     disableCSRFProtection: 0
@@ -92,7 +92,7 @@ providers:
     undeleteFrontendUsers: 0
     useRequestPathAuthentication: 0
     usersDefaultGroup:
-    usersStoragePid: 0
+    usersStoragePids: '0'
   ```
 
 ### Mapping user fields
