@@ -32,6 +32,11 @@ class OauthCallback implements MiddlewareInterface, LoggerAwareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
+        if ($this->settings->getProviders() === []) {
+            // the extension is not configured (yet)
+            return $handler->handle($request);
+        }
+
         $callBackUrl = $this->settings->determineRedirectUri($request);
         if ($request->getMethod() !== 'GET' || (string)$request->getUri()->withQuery('') !== $callBackUrl) {
             return $handler->handle($request);
