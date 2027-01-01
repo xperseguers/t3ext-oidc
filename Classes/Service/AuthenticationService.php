@@ -93,13 +93,13 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
             && (int)($request->getQueryParams()['loginProvider'] ?? 0) === OidcLoginProvider::IDENTIFIER
             && $code === null
         ) {
-            $this->getUserBe($request);
+            $this->redirectBeUserToIdP($request);
         }
 
-        return $this->getUserFE($request, $code);
+        return $this->getUserWithCode($request, $code);
     }
 
-    protected function getUserFE(ServerRequestInterface $request, ?string $code): array|false
+    protected function getUserWithCode(ServerRequestInterface $request, ?string $code): array|false
     {
         $user = false;
         if ($code !== null) {
@@ -145,7 +145,7 @@ class AuthenticationService extends \TYPO3\CMS\Core\Authentication\Authenticatio
     /**
      * @throws PropagateResponseException
      */
-    protected function getUserBe(ServerRequestInterface $request): never
+    protected function redirectBeUserToIdP(ServerRequestInterface $request): never
     {
         $this->logger->debug('Initiate backend authentication');
 
