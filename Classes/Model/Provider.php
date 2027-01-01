@@ -140,8 +140,14 @@ class Provider
             $errors[] = ' - is missing table mapping for fe_users;';
         }
 
-        if (empty($this->clientKey) || empty($this->clientSecret) || empty($this->endpointAuthorize) || empty($this->endpointToken)) {
-            $errors[] = ' - is missing endpoint configurations;';
+        foreach (['clientKey', 'endpointAuthorize', 'endpointToken'] as $property) {
+            if (empty($this->$property)) {
+                $errors[] = ' - is missing `' . $property . '`;';
+            }
+        }
+
+        if (empty($this->clientSecret) && $this->isClientSecretRequired()) {
+            $errors[] = ' - is missing `clientSecret` (only optional with `enableCodeVerifier` or a custom `oauthProviderFactory`);';
         }
 
         if (!empty($errors)) {
@@ -149,6 +155,16 @@ class Provider
         }
 
         return true;
+    }
+
+    /**
+     * Public clients using PKCE have no secret and custom factories may
+     * authenticate the client by other means, e.g., with a certificate.
+     */
+    protected function isClientSecretRequired(): bool
+    {
+        return !$this->enableCodeVerifier
+            && ltrim($this->oauthProviderFactory, '\\') === GenericOAuthProviderFactory::class;
     }
 
     public function isEnableBackendAuthentication(): bool

@@ -176,16 +176,22 @@ class OAuthService
             return false;
         }
 
+        $headers = ['Content-Type' => 'application/x-www-form-urlencoded'];
+        $body = 'token=' . $token->getToken();
+        if ($this->settings->clientSecret !== '') {
+            $headers['Authorization'] = 'Basic ' . base64_encode($this->settings->clientKey . ':' . $this->settings->clientSecret);
+        } else {
+            // public clients only identify themselves (RFC 7009, section 2.1)
+            $body .= '&client_id=' . rawurlencode($this->settings->clientKey);
+        }
+
         $provider = $this->getProvider();
         $request = $provider->getRequest(
             AbstractProvider::METHOD_POST,
             $this->settings->endpointRevoke,
             [
-                'headers' => [
-                    'Authorization' => 'Basic ' . base64_encode($this->settings->clientKey . ':' . $this->settings->clientSecret),
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                ],
-                'body' => 'token=' . $token->getToken(),
+                'headers' => $headers,
+                'body' => $body,
             ]
         );
 

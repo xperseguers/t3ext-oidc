@@ -12,7 +12,10 @@ use League\OAuth2\Client\Provider\AbstractProvider;
 use League\OAuth2\Client\Provider\Exception\IdentityProviderException;
 use League\OAuth2\Client\Token\AccessToken;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Http\Message\RequestInterface;
 use ReflectionProperty;
 
 #[CoversClass(OAuthService::class)]
@@ -89,6 +92,46 @@ final class OAuthServiceTest extends AbstractUnitTestBase
         $result = $this->subject->getFreshAccessToken((string)json_encode($accessToken));
 
         self::assertNull($result);
+    }
+
+    #[Test]
+    #[DataProvider('revokeTokenIdentifiesTheClientDataProvider')]
+    public function revokeTokenIdentifiesTheClient(string $clientSecret, array $headers, string $body): void
+    {
+        $settings = $this->setupOidcConfiguration();
+        $settings->clientSecret = $clientSecret;
+        $subject = new OAuthService(self::createStub(EventDispatcherInterface::class), $settings);
+
+        $provider = $this->createMock(AbstractProvider::class);
+        $provider->expects(self::once())
+            ->method('getRequest')
+            ->with(
+                AbstractProvider::METHOD_POST,
+                $settings->endpointRevoke,
+                self::equalTo(['headers' => $headers, 'body' => $body])
+            )
+            ->willReturn(self::createStub(RequestInterface::class));
+        $this->setProperty($subject, 'provider', $provider);
+
+        self::assertTrue($subject->revokeToken($this->createAccessTokenWithExpire(new DateTimeImmutable())));
+    }
+
+    public static function revokeTokenIdentifiesTheClientDataProvider(): array
+    {
+        $contentType = ['Content-Type' => 'application/x-www-form-urlencoded'];
+
+        return [
+            'confidential client' => [
+                'clientSecret' => 'secret',
+                'headers' => $contentType + ['Authorization' => 'Basic ' . base64_encode('t3ext-oidc:secret')],
+                'body' => 'token=access_token_value',
+            ],
+            'public client' => [
+                'clientSecret' => '',
+                'headers' => $contentType,
+                'body' => 'token=access_token_value&client_id=t3ext-oidc',
+            ],
+        ];
     }
 
     private function createAccessTokenWithExpire(DateTimeImmutable $expires): AccessToken
